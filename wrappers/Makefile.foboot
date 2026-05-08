@@ -1,12 +1,11 @@
 TARGET_OPTIONS = --cpu-type vexriscv --variant epfifo --rom-init ../foboot/sw/foboot.bin
-VERILOG_SOURCES += $(WPWD)/../pythondata-cpu-vexriscv/pythondata_cpu_vexriscv/verilog/VexRiscv.v
-export PATH := $(WPWD)/../riscv64-unknown-elf-gcc-8.1.0-2019.01.0-x86_64-linux-ubuntu14/bin/:$(PATH)
+VERILOG_SOURCES += $(shell python3 -c "import pythondata_cpu_vexriscv, os; print(os.path.dirname(pythondata_cpu_vexriscv.__file__))")/verilog/VexRiscv.v
 TARGET_DEPS = $(WPWD)/../foboot/sw/foboot.bin
 PYTHONPATH = ../litex:../valentyusb
 
 $(WPWD)/../foboot/sw/foboot.bin:
-	patch -d ../foboot/ -p1 <wrappers/foboot.patch
-	make -C ../foboot/sw
+	patch -N -d ../foboot/ -p1 <wrappers/foboot.patch || true
+	make -C ../foboot/sw TRGT=riscv64-unknown-elf-
 
 sim: $(PWD)/dut.v
 	cp -r build/gateware/mem.init build/gateware/mem_1.init .

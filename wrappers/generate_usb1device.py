@@ -52,7 +52,7 @@ class _CRG(Module):
         clk = platform.request("clk")
         rst = platform.request("reset")
 
-        self.clock_domains.cd_sys = ClockDomain()
+        self.clock_domains.cd_sys = ClockDomain("sys")
         self.comb += self.cd_sys.clk.eq(clk.clk48)
 
         self.comb += [

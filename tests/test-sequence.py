@@ -11,22 +11,22 @@ model = UsbDevice(descriptorFile)
 
 
 @cocotb.test()
-def test_control_transfer_in_out(dut):
+async def test_control_transfer_in_out(dut):
     harness = get_harness(dut)
     harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
-    yield harness.reset()
-    yield harness.wait(1e3, units="us")
+    await harness.reset()
+    await harness.wait(1e3, units="us")
 
-    yield harness.port_reset(10e3)
-    yield harness.connect()
-    yield harness.wait(1e3, units="us")
+    await harness.port_reset(10e3)
+    await harness.connect()
+    await harness.wait(1e3, units="us")
     # After waiting (bus inactivity) let's start with SOF
-    yield harness.host_send_sof(0x01)
+    await harness.host_send_sof(0x01)
 
     DEVICE_ADDRESS = 20
-    yield harness.set_device_address(DEVICE_ADDRESS)
+    await harness.set_device_address(DEVICE_ADDRESS)
 
-    yield harness.control_transfer_in(
+    await harness.control_transfer_in(
         DEVICE_ADDRESS,
         # Get device descriptor
         getDescriptorRequest(Descriptor.Types.DEVICE,
@@ -35,26 +35,26 @@ def test_control_transfer_in_out(dut):
                              length=0x40),
         model.deviceDescriptor.get())
 
-    yield harness.set_device_address(
+    await harness.set_device_address(
         11)  # This utilizes an OUT control transfer
 
 
 @cocotb.test()
-def test_control_transfer_in_out_in(dut):
+async def test_control_transfer_in_out_in(dut):
     """This transaction is pretty much the first thing any OS will do"""
     harness = get_harness(dut)
     harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
-    yield harness.reset()
-    yield harness.wait(1e3, units="us")
+    await harness.reset()
+    await harness.wait(1e3, units="us")
 
-    yield harness.port_reset(10e3)
-    yield harness.connect()
-    yield harness.wait(1e3, units="us")
+    await harness.port_reset(10e3)
+    await harness.connect()
+    await harness.wait(1e3, units="us")
     # After waiting (bus inactivity) let's start with SOF
-    yield harness.host_send_sof(0x01)
+    await harness.host_send_sof(0x01)
 
     device_address = 0  # After reset
-    yield harness.control_transfer_in(
+    await harness.control_transfer_in(
         device_address,
         # Get device descriptor
         getDescriptorRequest(Descriptor.Types.DEVICE,
@@ -64,10 +64,10 @@ def test_control_transfer_in_out_in(dut):
         model.deviceDescriptor.get())
 
     device_address = 11
-    yield harness.set_device_address(
+    await harness.set_device_address(
         device_address)  # This utilizes an OUT control transfer
 
-    yield harness.control_transfer_in(
+    await harness.control_transfer_in(
         device_address,
         # Get device descriptor
         getDescriptorRequest(Descriptor.Types.DEVICE,
@@ -78,23 +78,23 @@ def test_control_transfer_in_out_in(dut):
 
 
 @cocotb.test()
-def test_control_transfer_out_in(dut):
+async def test_control_transfer_out_in(dut):
     harness = get_harness(dut)
     harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
-    yield harness.reset()
-    yield harness.wait(1e3, units="us")
+    await harness.reset()
+    await harness.wait(1e3, units="us")
 
-    yield harness.port_reset(10e3)
-    yield harness.connect()
-    yield harness.wait(1e3, units="us")
+    await harness.port_reset(10e3)
+    await harness.connect()
+    await harness.wait(1e3, units="us")
     # After waiting (bus inactivity) let's start with SOF
-    yield harness.host_send_sof(0x01)
+    await harness.host_send_sof(0x01)
 
     DEVICE_ADDRESS = 20
-    yield harness.set_device_address(
+    await harness.set_device_address(
         DEVICE_ADDRESS)  # This utilizes an OUT control transfer
 
-    yield harness.control_transfer_in(
+    await harness.control_transfer_in(
         DEVICE_ADDRESS,
         # Get device descriptor
         getDescriptorRequest(Descriptor.Types.DEVICE,

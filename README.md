@@ -4,15 +4,7 @@ This repository contains test and wrapper scripts for USB IP cores, implemented 
 
 ## Setup
 
-You should use the [parent repository](https://github.com/antmicro/usb-test-suite-build) and follow the steps there to ensure the correct folder structure is maintained. This will also take care of the dependencies.
-
-### Dependencies
-
-* [LiteX](https://github.com/enjoy-digital/litex)
-* [iverilog](http://iverilog.icarus.com/)
-* python3 and pip
-* [cocotb](https://github.com/cocotb/cocotb)
-* [cocotb_usb](https://github.com/antmicro/usb-test-suite-cocotb-usb) package
+You should use the [parent repository](https://github.com/antmicro/usb-test-suite-build) and follow the steps there to ensure the correct folder structure is maintained. Dependencies are managed via Nix.
 
 ## Usage
 
@@ -28,11 +20,17 @@ If you want to switch targets, make sure to run `make clean`.
 
 Basic options that can be set:
 * `TEST_SCRIPT` - name of script from the *tests* directory to be executed, without the `.py` extension. Default is `test-enum`.
-* `TARGET` - IP core to be tested. Currently `valentyusb` (default), `usb1device` and `foboot` are supported.
-* `TARGET_OPTIONS` - in case some are availablw in the wrapper script.
+* `TARGET` - IP core to be tested. Supported values:
+  * `valentyusb` (default)
+  * `foboot`
+  * `usb1device`
+  * `tntusb`
+  * `tinyfpgabl`
+  * `usb_cdc`
+* `TARGET_OPTIONS` - in case some are available in the wrapper script.
 
 Other makefile targets:
-* `decode` - export USB transactions to a `usb.pcap` file to be viewed i.e. in Wireshark. USB line states are saved to `usb.vcd`.
+* `decode` - decode USB transactions from the simulation. Produces `usb.pcap` for protocol-level analysis in Wireshark (packets, requests, enumeration). Uses `sigrok-cli` internally to decode the raw D+/D- signals from `usb.vcd`.
 
 For example to run the Windows 10 enumeration test on Foboot core, use:
 
@@ -40,8 +38,23 @@ For example to run the Windows 10 enumeration test on Foboot core, use:
 make TARGET=foboot TEST_SCRIPT=test-w10enum sim
 ```
 
-## Additional setup
+## Debugging
 
-Signal traces are saved in the `.vcd` format. They can be viewed using [GTKWave](http://gtkwave.sourceforge.net/).
+To view the waveforms, you can use either [Surfer](https://surfer-project.org/):
+```
+surfer dump.vcd
+```
 
-In order to decode USB signals, sigrok decodes are used. You can obtain `sigrok-cli` and `libsigrokdecode` from [its website](https://sigrok.org) or use a [conda package](https://anaconda.org/symbiflow/sigrok-cli). Note that packages provided by your repository manager may be out-of-date, which can lead to significantly longer decoding times.
+or [GTKWave](http://gtkwave.sourceforge.net/):
+
+```
+gtkwave dump.vcd
+```
+Both are provided in the Nix environment.
+
+For protocol decoding, run the `decode` target, then open the result in Wireshark:
+```
+make decode
+wireshark usb.pcap
+```
+`sigrok-cli` (also provided by the Nix environment) decodes the raw D+/D- signals into `usb.pcap`.
