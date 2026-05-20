@@ -48,7 +48,7 @@ VERILOG_SOURCES = $(WPWD)/dut.v $(WPWD)/tb.v
 TOPLEVEL = tb
 
 WRAPPER_SCRIPT = wrappers/generate_$(TARGET).py
-MODULE = tests.$(TEST_SCRIPT)
+COCOTB_TEST_MODULES = tests.$(TEST_SCRIPT)
 
 CUSTOM_COMPILE_DEPS = $(PWD)/dut.v
 

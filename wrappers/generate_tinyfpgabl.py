@@ -63,11 +63,11 @@ class _CRG(Module):
 
         clk12 = Signal()
 
-        self.clock_domains.cd_sys = ClockDomain()
-        self.clock_domains.cd_usb_12 = ClockDomain()
-        self.clock_domains.cd_usb_16 = ClockDomain()
-        self.clock_domains.cd_usb_48 = ClockDomain()
-        self.clock_domains.cd_usb_48_to_12 = ClockDomain()
+        self.clock_domains.cd_sys = ClockDomain("sys")
+        self.clock_domains.cd_usb_12 = ClockDomain("usb_12")
+        self.clock_domains.cd_usb_16 = ClockDomain("usb_16")
+        self.clock_domains.cd_usb_48 = ClockDomain("usb_48")
+        self.clock_domains.cd_usb_48_to_12 = ClockDomain("usb_48_to_12")
 
         clk48 = clk.clk48
         clk16 = clk.clk16
