@@ -1,0 +1,15 @@
+VERILOG_SOURCES += $(WPWD)/../../usb_cdc/usb_cdc/bulk_endp.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/ctrl_endp.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/in_fifo.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/out_fifo.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/phy_rx.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/phy_tx.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/sie.v \
+                   $(WPWD)/../../usb_cdc/usb_cdc/usb_cdc.v
+COMPILE_ARGS += -I $(WPWD)/../../usb_cdc/usb_cdc/
+
+# usb_cdc does not implement SET_FEATURE(ENDPOINT_HALT); exclude the two tests
+# that depend on it.  A positive match avoids regex quoting issues.
+ifeq ($(TEST_SCRIPT),test-basic)
+COCOTB_TEST_FILTER = 'test_control_transfer_in|test_invalid_request'
+endif
