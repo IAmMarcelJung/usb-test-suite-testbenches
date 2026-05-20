@@ -44,13 +44,16 @@ WPWD=$(shell pwd)
 PYTHONPATH := $(PWD)/..:$(PYTHONPATH)
 endif
 
-VERILOG_SOURCES = $(WPWD)/dut.v $(WPWD)/tb.v
+VERILOG_SOURCES = $(WPWD)/build/tb.v $(WPWD)/build/gateware/dut.v
 TOPLEVEL = tb
 
 WRAPPER_SCRIPT = wrappers/generate_$(TARGET).py
 COCOTB_TEST_MODULES = tests.$(TEST_SCRIPT)
 
-CUSTOM_COMPILE_DEPS = $(PWD)/dut.v
+CUSTOM_COMPILE_DEPS = $(PWD)/build/gateware/dut.v
+
+SIM_BUILD = build/sim_build
+COCOTB_RESULTS_FILE = $(PWD)/build/results.xml
 
 include $(shell cocotb-config --makefiles)/Makefile.sim
 
@@ -60,29 +63,29 @@ include wrappers/Makefile.$(TARGET)
 export TARGET_CONFIG = configs/$(TARGET)_descriptors.json
 export TARGET
 
-$(PWD)/tb.v: $(WPWD)/wrappers/tb_$(TARGET).v
-	cp $(WPWD)/wrappers/tb_$(TARGET).v ./tb.v
+$(PWD)/build/tb.v: $(WPWD)/wrappers/tb_$(TARGET).v
+	mkdir -p $(PWD)/build && cp $(WPWD)/wrappers/tb_$(TARGET).v $(PWD)/build/tb.v
 
-$(PWD)/dut.v: $(WRAPPER_SCRIPT) $(WPWD)/tb.v $(TARGET_DEPS)
+$(PWD)/build/gateware/dut.v: $(WRAPPER_SCRIPT) $(WPWD)/build/tb.v $(TARGET_DEPS)
 	cd ..
 	python3 $(WRAPPER_SCRIPT) $(TARGET_OPTIONS)
-	mv build/gateware/dut.v .
+	cp $(PWD)/build/gateware/*.init $(PWD)/
 
-$(PWD)/usb.vcd: $(PWD)/dut.v
-	sed -i "s/dump.vcd/usb.vcd/g" tb.v
-	sed -i "s/0, tb/0, usb_d_p, usb_d_n/g" tb.v
+$(PWD)/usb.vcd: $(PWD)/build/gateware/dut.v
+	sed -i "s/dump.vcd/usb.vcd/g" build/tb.v
+	sed -i "s/0, tb/0, usb_d_p, usb_d_n/g" build/tb.v
 	make sim
 
 $(PWD)/usb.pcap: $(PWD)/usb.vcd
 	sigrok-cli -i usb.vcd -P 'usb_signalling:signalling=full-speed:dm=usb_d_n:dp=usb_d_p,usb_packet,usb_request' -l 3 -B usb_request=pcap > usb.pcap
 
-decode: $(PWD)/tb.v $(PWD)/usb.pcap
+decode: $(PWD)/build/tb.v $(PWD)/usb.pcap
 
 clean/dut:
-	rm -f dut.v
+	rm -f build/gateware/dut.v
 
 clean/decode:
-	rm -f usb.vcd usb.pcap tb.v
+	rm -f usb.vcd usb.pcap build/tb.v
 
 clean/all: clean/dut clean/decode
 	rm -rf build/
