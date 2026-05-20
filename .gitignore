@@ -1,2 +1,8 @@
-sim_build
 __pycache__
+build/
+csr.csv
+dump.vcd
+mem.init
+mem_1.init
+mem_2.init
+usb_trans_mc.hex
