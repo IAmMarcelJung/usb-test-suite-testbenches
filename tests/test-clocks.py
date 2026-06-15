@@ -17,7 +17,8 @@ async def test_accurate(dut):
     device_clock = Clock(dut.clk48_device, 20830, 'ps')
     cocotb.start_soon(device_clock.start())
 
-    harness = get_harness(dut)
+    harness = get_harness(dut, decouple_clocks=True)
+    harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
 
     await harness.reset()
     await harness.connect()
@@ -39,6 +40,7 @@ async def test_drift(dut):
     cocotb.start_soon(device_clock.start())
 
     harness = get_harness(dut, decouple_clocks=True)
+    harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
 
     await harness.reset()
     await harness.connect()
@@ -60,6 +62,7 @@ async def test_jitter(dut):
     cocotb.start_soon(device_clock.start())
 
     harness = get_harness(dut, decouple_clocks=True)
+    harness.max_packet_size = model.deviceDescriptor.bMaxPacketSize0
 
     await harness.reset()
     await harness.connect()
