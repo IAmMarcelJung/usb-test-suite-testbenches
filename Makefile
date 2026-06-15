@@ -69,7 +69,7 @@ $(PWD)/build/tb.v: $(WPWD)/wrappers/tb_$(TARGET).v
 $(PWD)/build/gateware/dut.v: $(WRAPPER_SCRIPT) $(WPWD)/build/tb.v $(TARGET_DEPS)
 	cd ..
 	python3 $(WRAPPER_SCRIPT) $(TARGET_OPTIONS)
-	cp $(PWD)/build/gateware/*.init $(PWD)/
+	cp $(PWD)/build/gateware/*.init $(PWD)/ 2>/dev/null || true
 
 $(PWD)/usb.vcd: $(PWD)/build/gateware/dut.v
 	sed -i "s/dump.vcd/usb.vcd/g" build/tb.v
