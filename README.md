@@ -41,6 +41,16 @@ For example to run the Windows 10 enumeration test on Foboot core, use:
 make TARGET=foboot TEST_SCRIPT=test-w10enum sim
 ```
 
+The available test scripts live in the *tests* directory. USB CDC support adds:
+* `test-cdc` and `test-cdc-loopback` - for the `usb_cdc` target.
+* `test-valenty-cdc` - CDC test for the `valentyusb` target.
+
+For example, to run the CDC loopback test on the usb_cdc core, use:
+
+```
+make TARGET=usb_cdc TEST_SCRIPT=test-cdc-loopback sim
+```
+
 ## Debugging
 
 To view the waveforms, you can use either [Surfer](https://surfer-project.org/):
