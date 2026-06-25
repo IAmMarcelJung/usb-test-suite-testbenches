@@ -2,6 +2,9 @@
 
 This repository contains test and wrapper scripts for USB IP cores, implemented using [cocotb](https://github.com/cocotb/cocotb) and [cocotb_usb](https://github.com/antmicro/usb-test-suite-cocotb-usb).
 
+> [!NOTE]
+>[Claude](https://www.anthropic.com/claude) was used to convert the setup to a Nix-based one and to add tests for USB CDC.
+
 ## Setup
 
 You should use the [parent repository](https://github.com/antmicro/usb-test-suite-build) and follow the steps there to ensure the correct folder structure is maintained. Dependencies are managed via Nix.
